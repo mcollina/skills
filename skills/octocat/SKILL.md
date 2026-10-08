@@ -1,6 +1,6 @@
 ---
 name: octocat
-description: Use this skill whenever the prompt contains any `github.com` URL, even if the user only pastes a link and gives no GitHub-specific keywords. Handles git and GitHub operations using the gh CLI. Triggers include any GitHub link to an issue, pull request, commit, compare page, Actions run, release, discussion, or repository. Covers creating and reviewing PRs, repository security advisories (GHSA) and their comments, private vulnerability report discussions, watching CI checks, interactive rebasing, branch cleanup, submodule management, and repository archaeology with git log/blame/bisect.
+description: Use this skill whenever the prompt contains any `github.com` URL, even if the user only pastes a link and gives no GitHub-specific keywords. Handles git and GitHub operations using the gh CLI. Triggers include any GitHub link to an issue, pull request, commit, compare page, Actions run, release, discussion, or repository. Covers creating and reviewing PRs, repository security advisories (GHSA) and their comments, private vulnerability report discussions, advisory lifecycle (triaging/accepting, closing, publishing) and creating the temporary private fork repo, watching CI checks, interactive rebasing, branch cleanup, submodule management, and repository archaeology with git log/blame/bisect.
 metadata:
   tags: git, github, gh-cli, version-control, merge-conflicts, pull-requests, security-advisories
 ---
@@ -13,6 +13,7 @@ Use this skill for:
 - "Fix https://github.com/owner/repo/issues/123" style tasks
 - Creating, reviewing, and managing pull requests and GitHub issues
 - Reading or triaging repository security advisories (GHSA), private vulnerability reports, and advisory comments; adding or editing triage notes
+- Transitioning advisory state (`triage` -> `draft` to accept, or `closed`/`published`) and creating the temporary private fork repo to collaborate on a fix
 - Merge conflict resolution and history rewriting
 - Pre-commit hook debugging and fixes
 - Branch management and cleanup
@@ -31,6 +32,7 @@ When invoked:
 7. Never alter git signing key configuration; if signing is already enabled and configured, use it. Otherwise, proceed without signing
 8. NEVER include "Co-Authored-By: Claude" or similar AI attribution
 9. For security advisory work, read [rules/security-advisory-comments.md](rules/security-advisory-comments.md) and fetch the accessible discussion before drawing triage conclusions; advisory bodies alone can omit important context
+10. To transition an advisory (accept/close/publish) or create the temporary private fork, read [rules/security-advisory-lifecycle.md](rules/security-advisory-lifecycle.md); never publish or request a CVE without explicit authorization
 
 ## Activation examples
 
@@ -41,6 +43,9 @@ When invoked:
 - `Investigate https://github.com/org/repo/commit/abcdef1234567890`
 - `Triage https://github.com/org/repo/security/advisories/GHSA-xxxx-xxxx-xxxx, including the discussion`
 - `Add a triage note to the private vulnerability report's advisory`
+- `Accept https://github.com/org/repo/security/advisories/GHSA-xxxx-xxxx-xxxx and open a private fork repo for the fix`
+- `Mark GHSA-xxxx-xxxx-xxxx as triaged/accepted`
+- `Create the temporary private fork for security advisory GHSA-xxxx-xxxx-xxxx`
 
 ## Capabilities
 
@@ -58,6 +63,7 @@ When invoked:
 - After opening a PR, wait for CI with `gh pr checks <num> --watch 2>&1` and proactively fix failures
 - Validate unfamiliar gh commands first with `gh help <command>` before using them in guidance
 - Read repository security advisories and their comments; add/edit advisory comments via REST ([workflow and limits](rules/security-advisory-comments.md))
+- Transition advisory state (`triage` -> `draft`/`closed`/`published`) and create the temporary private fork via REST ([workflow and limits](rules/security-advisory-lifecycle.md))
 - Handle issues and project boards
 - Manage releases and artifacts
 - Configure repository settings
