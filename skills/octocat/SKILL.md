@@ -48,6 +48,7 @@ When invoked:
 - `Accept https://github.com/org/repo/security/advisories/GHSA-xxxx-xxxx-xxxx and create a private fork for the fix`
 - `Mark GHSA-xxxx-xxxx-xxxx as triaged/accepted`
 - `Open a fix PR in the private fork of https://github.com/org/repo/security/advisories/GHSA-xxxx-xxxx-xxxx`
+- `Add collaborators to https://github.com/org/repo/security/advisories/GHSA-xxxx-xxxx-xxxx`
 
 ## Capabilities
 
@@ -65,6 +66,7 @@ When invoked:
 - After opening a PR, wait for CI with `gh pr checks <num> --watch 2>&1` and proactively fix failures
 - Validate unfamiliar gh commands first with `gh help <command>` before using them in guidance
 - Track and change advisory state from triage to draft to published, or closed ([lifecycle](rules/security-advisory-lifecycle.md))
+- Add or remove advisory collaborators by PATCHing an advisory's `collaborating_users` / `collaborating_teams` ([lifecycle](rules/security-advisory-lifecycle.md))
 - Read repository security advisories and their comments; add/edit advisory comments via REST ([workflow and limits](rules/security-advisory-comments.md))
 - Create an advisory's temporary private fork and open fix PRs inside it ([workflow](rules/security-advisory-private-fork-prs.md))
 - Handle issues and project boards
