@@ -57,6 +57,14 @@ gh api --method PATCH "$base" "${headers[@]}" -f state=closed
 - Read the advisory back after each change and report its new `state`.
 - Creating a [temporary private fork](security-advisory-private-fork-prs.md) requires separate authorization and does not change the advisory's state.
 
+### Closing a duplicate report
+
+Use the API to close triage reports, including duplicates, invalid reports, or reports that will not be pursued. Before calling a report a duplicate, check accessible repository advisories across the supported state filters and compare the underlying issue, affected code, and impact. Matching titles are not enough.
+
+1. If authorized to post a comment, thank the reporter, explain that an earlier report covers the same issue, and ask them to keep the details private while it remains unpublished. Mention fix progress only if confirmed.
+2. If the earlier advisory is unpublished, do not reveal its GHSA ID, its reporter, or its private fork to the duplicate's reporter.
+3. When authorized to close the duplicate, set `state=closed` and read it back. Closing the duplicate does not change the earlier advisory or its credits.
+
 ## Publishing is public and one-way
 
 Never publish unless the user explicitly authorizes disclosure of that advisory. Verify that the fix is released, `vulnerabilities[].patched_versions` is accurate, and any private-fork fix PRs have been merged upstream before running:
@@ -77,4 +85,6 @@ Publishing discloses the advisory, submits it for the GitHub Advisory Database (
 
 The state model and endpoint limits were checked against the [REST reference](https://docs.github.com/en/rest/security-advisories/repository-advisories), [OpenAPI description](https://github.com/github/rest-api-description), and GitHub's docs on [managing private reports](https://docs.github.com/en/code-security/security-advisories/guidance-on-reporting-and-writing-information-about-vulnerabilities/managing-privately-reported-security-vulnerabilities) and [publishing](https://docs.github.com/en/code-security/security-advisories/working-with-repository-security-advisories/publishing-a-repository-security-advisory).
 
-The October 2 and 17, 2026 live tests on synthetic advisories in `mcollina/skills` used `gh` with an OAuth token carrying `repo`. Direct creation produced a draft; closing set `closed_at` and left `published_at` null; reopening cleared `closed_at`. Attempting to set `triage` or `withdrawn` returned `422`, and an admin's attempt to submit a private report to their own repository returned `403`. Transitions from `triage` and publishing were not live-tested.
+The October 2 and 17, 2026 live tests on synthetic advisories in `mcollina/skills` used `gh` with an OAuth token carrying `repo`. Direct creation produced a draft; closing set `closed_at` and left `published_at` null; reopening cleared `closed_at`. Attempting to set `triage` or `withdrawn` returned `422`, and an admin's attempt to submit a private report to their own repository returned `403`.
+
+On November 16, 2026, a live run with the same token and headers added a triage comment to a duplicate private report and transitioned it from `triage` to `closed`. Reading it back confirmed `closed_at` was set and the comment was retained. Accepting a triage report as a draft, reopening a closed triage report, and publishing were not live-tested.
