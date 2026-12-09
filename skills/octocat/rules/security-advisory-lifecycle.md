@@ -1,6 +1,6 @@
 ---
 name: security-advisory-lifecycle
-description: Repository security advisory (GHSA) states and transitions from triage to draft to published, or closed, and how to read and change them with gh
+description: Repository security advisory (GHSA) states and transitions from triage to draft to published, or closed, and how to read and change them with gh, including managing advisory collaborators
 metadata:
   tags: github, gh-cli, security-advisories, ghsa, private-vulnerability-reporting, lifecycle
 ---
@@ -57,6 +57,43 @@ gh api --method PATCH "$base" "${headers[@]}" -f state=closed
 - Before closing a report, add a comment explaining the decision ([comments workflow](security-advisory-comments.md)).
 - Read the advisory back after each change and report the new `state`.
 
+## Adding and removing collaborators
+
+`PATCH /repos/{owner}/{repo}/security-advisories/{ghsa_id}` also manages who has **write access** to the advisory (and to its temporary private fork). Two fields on the advisory drive this:
+
+- `collaborating_users` — array of GitHub usernames granted write access.
+- `collaborating_teams` — array of team slugs granted write access.
+
+There is **no `.../collaborators` subresource**: a `POST .../security-advisories/{ghsa_id}/collaborators` returns `404` (confirmed against the public REST reference, the OpenAPI description, and a live call). Use the PATCH fields instead.
+
+Only repository owners, organization owners, security managers, and users with the admin role can add collaborators, with a `repo` or `repository_advisories:write` token. Collaborators have write permissions on the advisory (they can comment, edit it, and push to the temporary private fork).
+
+Because these fields **replace** the whole list, read the current collaborators first and resend them alongside the additions so nobody is dropped.
+
+```bash
+set -o pipefail
+# Read the current collaborators.
+gh api "$base" "${headers[@]}" --jq '{
+  collaborating_users: [.collaborating_users[].login],
+  collaborating_teams: [.collaborating_teams[].slug]
+}'
+
+# Add users (and/or teams) while preserving the existing ones.
+gh api --method PATCH "$base" "${headers[@]}" --input - <<'EOF'
+{"collaborating_users":["existing-user","new-user"],"collaborating_teams":[]}
+EOF
+
+# Confirm.
+gh api "$base" "${headers[@]}" --jq '{
+  state,
+  collaborating_users: [.collaborating_users[].login],
+  collaborating_teams: [.collaborating_teams[].slug]
+}'
+```
+
+- Adding a user makes them an advisory collaborator with write access; removing one is the same PATCH with them left out of the list.
+- Removing a user from the repository or organization also removes them as an advisory collaborator.
+
 ## Publishing is public and one-way
 
 Never publish unless the user explicitly asks to publish that advisory. Publishing:
@@ -82,4 +119,9 @@ Live runs on `mcollina/skills` (October 2 and 17, 2026) with `gh` and an OAuth t
 - PATCH `state=triage` and `state=withdrawn` returned `422` with ``Invalid property /state: `triage` is not a possible value. Must be one of the following: published, closed, draft.``
 - A repository admin cannot submit a private report to their own repository: `POST .../security-advisories/reports` returned `403 You are not authorized to report advisories in this repository via private vulnerability reporting`. Testing `triage` needs a report from a different account.
 
-The `triage` → `draft` and `triage` → `closed` PATCHes and publishing were not live-tested. Never publish a test advisory.
+Live run on `fastify/fastify-vite` GHSA-FP8F-C8JJ-WQMM (December 9, 2026) with an OAuth token carrying `repo`, on a draft advisory that had been privately reported and accepted:
+
+- PATCH `collaborating_users` added `onlywei` and `Tony133` while preserving the existing collaborators (`UlisesGascon`, `EQSTLab`); the response's `collaborating_users` reflected all four.
+- A `POST .../security-advisories/{ghsa_id}/collaborators` against the same advisory returned `404 Not Found`, confirming there is no collaborator subresource.
+
+Publishing was not live-tested. Never publish a test advisory.
