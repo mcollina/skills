@@ -11,6 +11,8 @@ Embargoed fixes belong in the advisory's temporary private fork, never in the pu
 
 ## Workflow
 
+Read the advisory and its accessible discussion first ([comments workflow](security-advisory-comments.md)). A request for a fix PR in an existing fork does not authorize creating a missing fork; ask before creating it.
+
 ```bash
 set -o pipefail
 repo='OWNER/REPO'
@@ -18,29 +20,35 @@ ghsa='GHSA-xxxx-xxxx-xxxx'
 base="repos/$repo/security-advisories/$ghsa"
 headers=(-H 'Accept: application/vnd.github+json' -H 'X-GitHub-Api-Version: 2022-11-28')
 
-# 1. Reuse the existing fork if there is one.
-fork=$(gh api "$base" "${headers[@]}" --jq '.private_fork.full_name // empty')
+# Look up the linked fork. Stop on access denial, not just an empty result.
+gh api "$base" "${headers[@]}" --jq '.private_fork.full_name // empty'
+```
 
-# 2. Otherwise create it (only when the user asked for a fork or a fix PR).
-if [ -z "$fork" ]; then
-  fork=$(gh api --method POST "$base/forks" "${headers[@]}" --jq '.full_name')
-fi
-echo "$fork"   # OWNER/REPO-ghsa-xxxx-xxxx-xxxx, private
+If the lookup succeeds but returns no fork, create it only with explicit authorization:
 
-# 3. Add the fork as a remote and branch without upstream tracking,
-#    so a bare `git push` can never reach the public origin.
-git remote add ghsa "git@github.com:$fork.git"
-git fetch ghsa
-git switch --no-track -c fix/ghsa-short-name ghsa/main
+```bash
+gh api --method POST "$base/forks" "${headers[@]}"
+```
+
+Fork creation returns `202 Accepted` and can take up to five minutes. Recheck `private_fork.full_name` and wait for the fork to be usable before pushing; do not retry the POST while it provisions. When separately authorized to create a fork at advisory creation or private report submission, those endpoints also accept `start_private_fork`.
+
+```bash
+# Run after the advisory links to a usable fork.
+fork=$(gh api "$base" "${headers[@]}" --jq '.private_fork.full_name // empty') || exit 1
+[ -n "$fork" ] && [ "$fork" != "$repo" ] || exit 1
+fork_base=$(gh api "repos/$fork" "${headers[@]}" --jq 'select(.private == true) | .default_branch') || exit 1
+[ -n "$fork_base" ] || exit 1
+
+# Stop if the remote name is already in use; verify it before reusing it.
+git remote add ghsa "git@github.com:$fork.git" || exit 1
+git fetch ghsa || exit 1
+git switch --no-track -c fix/ghsa-short-name "ghsa/$fork_base" || exit 1
 
 # ...commit the fix...
 
-# 4. Push explicitly to the private fork.
-git push -u ghsa fix/ghsa-short-name
-
-# 5. Open the PR inside the fork. Always pass --repo: without it gh
-#    targets the public origin repository.
-gh pr create --repo "$fork" --base main --head fix/ghsa-short-name \
+# Do not use a bare `git push` for an embargoed fix.
+git push -u ghsa fix/ghsa-short-name || exit 1
+gh pr create --repo "$fork" --base "$fork_base" --head fix/ghsa-short-name \
   --title "<title>" --body-file /path/to/private-pr-body.md
 ```
 
@@ -49,7 +57,7 @@ Confirm the result with `gh pr view <num> --repo "$fork" --json url,baseRefName,
 ## Rules
 
 - Push only to the `ghsa` remote while the fix is embargoed. Never push the branch to `origin`, open a PR against the public repository, or mention the vulnerability in public commits, issues, or CI logs.
-- Use the fork's default branch as `--base`; check it with `gh api "repos/$fork" --jq .default_branch`. The fork is a snapshot from when it was created, so rebase onto upstream changes yourself (`git fetch origin && git rebase origin/main`) before pushing.
+- Use the fork's default branch as `--base`. The fork is a snapshot from when it was created, so rebase onto upstream changes yourself (`git fetch origin && git rebase origin/main`) before pushing.
 - Write PR titles and bodies that are fine to become public once the advisory is published; keep exploit details in the advisory, not the PR.
 - GitHub Actions do not run in the private fork (`gh pr checks` reports no checks). Run the test suite and linters locally and say so; do not claim CI passed.
 - Do not merge the PR with `gh pr merge` inside the fork: that only merges into the fork's own `main`, not upstream. Merging the fork's PRs into the upstream repository is done from the advisory page by a maintainer; leave that step to them.
@@ -60,7 +68,7 @@ Confirm the result with `gh pr view <num> --repo "$fork" --json url,baseRefName,
 - `POST .../forks` on an advisory that already has a fork returns `403 A repository already exists for this security advisory.` Read `private_fork.full_name` from the advisory instead of retrying.
 - Creating the fork requires write access to the advisory (repository admin, security manager, or advisory collaborator; confirm against the [REST reference](https://docs.github.com/en/rest/security-advisories/repository-advisories#create-a-temporary-private-fork)). A `404` on the advisory means it is unknown or not visible to this token; stop and report rather than probing further.
 - Publishing the advisory deletes the fork, so fix PRs must be merged upstream first ([lifecycle](security-advisory-lifecycle.md)). Closing the advisory does not delete the fork or close its PRs. Deleting the fork repository needs the `delete_repo` scope; do not request extra scopes without the user's approval.
-- The fork is returned with `"fork": false` and `"private": true`, so do not detect it by the `fork` flag; use the advisory's `private_fork` field.
+- The fork metadata may show `"fork": false` even though the repo is private; use the advisory's `private_fork` field to identify it.
 
 ## Verification boundary
 
