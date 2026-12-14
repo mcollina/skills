@@ -42,8 +42,8 @@ Statistical profiling result from isolate-0x1234.log
 
  [JavaScript]:
    ticks  total  nonlib   name
-    523   10.5%   10.8%  LazyCompile: *processData app.js:42
-    312    6.3%    6.4%  LazyCompile: *hashFunction app.js:78
+    523   10.5%   10.8%  JS: *processData app.js:42:20
+    312    6.3%    6.4%  JS: *hashFunction app.js:78:22
     201    4.0%    4.1%  Builtin: StringCharCodeAt
 
  [C++]:
@@ -53,14 +53,16 @@ Statistical profiling result from isolate-0x1234.log
 
  [Bottom up (heavy) profile]:
    ticks parent  name
-    523   10.5%  LazyCompile: *processData app.js:42
-    312   59.7%    LazyCompile: *handleRequest app.js:15
-    211   40.3%    LazyCompile: *processChunk app.js:90
+    523   10.5%  JS: *processData app.js:42:20
+    312   59.7%    JS: +handleRequest app.js:15:24
+    211   40.3%    JS: ^processChunk app.js:90:22
 ```
 
 Key indicators:
-- `*` before function name = optimized
-- `~` before function name = interpreted (not optimized)
+- `~` before function name = Ignition (interpreted)
+- `^` before function name = Sparkplug (baseline, not optimized)
+- `+` before function name = Maglev (optimized)
+- `*` before function name = TurboFan (optimized)
 - High ticks in C++ = possible native bottleneck
 - High ticks in GC = memory pressure
 
@@ -69,13 +71,15 @@ Key indicators:
 ### --trace-opt
 
 ```bash
-# Trace function optimization
-node --trace-opt app.js 2>&1 | grep -E "optimiz|Compiling"
+# Trace function optimization (Maglev and TurboFan)
+node --trace-opt app.js 2>&1 | grep -E "marking|completed"
 
-# Output:
-# [marking 0x1234 <SharedFunctionInfo add> for optimized recompilation]
-# [compiling method 0x1234 <SharedFunctionInfo add> using TurboFan]
-# [completed optimizing 0x1234 <SharedFunctionInfo add>]
+# Output (V8 15.x):
+# [marking 0x… <JSFunction add (sfi = 0x…)> for optimization to MAGLEV, ConcurrencyMode::kConcurrent, reason: hot and stable]
+# [compiling method 0x… <JSFunction add (sfi = 0x…)> (target MAGLEV), mode: ConcurrencyMode::kConcurrent]
+# [completed compiling 0x… <JSFunction add (sfi = 0x…)> (target MAGLEV) - took 0.000, 0.049, 0.000 ms]
+# [marking 0x… <JSFunction add (sfi = 0x…)> for optimization to TURBOFAN_JS, ConcurrencyMode::kConcurrent, reason: hot and stable]
+# [completed optimizing 0x… <JSFunction add (sfi = 0x…)> (target TURBOFAN_JS)]
 ```
 
 ### --trace-deopt
@@ -84,11 +88,8 @@ node --trace-opt app.js 2>&1 | grep -E "optimiz|Compiling"
 # Trace deoptimization
 node --trace-deopt app.js 2>&1 | tee deopt.log
 
-# Output:
-# [deoptimizing (DEOPT eager): begin 0x1234 <SharedFunctionInfo add>]
-# [deoptimizing (DEOPT eager): end 0x1234 <SharedFunctionInfo add> @2]
-#   reason: not a Smi
-#   stack: add at app.js:42
+# Output (V8 15.x):
+# [bailout (kind: deopt-eager, reason: not a Smi): begin. deoptimizing 0x… <JSFunction add (sfi = 0x…)>, 0x… <Code TURBOFAN_JS>, opt id 3, bytecode offset 2, …]
 ```
 
 Common deoptimization reasons:
