@@ -91,7 +91,7 @@ To remove a collaborator, send the complete replacement list without that user o
 
 ## Publishing is public and one-way
 
-Never publish unless the user explicitly authorizes disclosure of that advisory. Verify that the fix is released, `vulnerabilities[].patched_versions` is accurate, and any private-fork fix PRs have been merged upstream before running:
+Never publish unless the user explicitly authorizes disclosure of that advisory. Verify that the public text is ready ([writing an advisory for publication](security-advisory-writing.md)), the fix is released, `vulnerabilities[].patched_versions` is accurate, and any private-fork fix PRs have been merged upstream before running:
 
 ```bash
 gh api --method PATCH "$base" "${headers[@]}" -f state=published
