@@ -23,6 +23,7 @@ Current top-level skills include:
 - `linting-neostandard-eslint9`
 - `node`
 - `nodejs-core`
+- `npm-trusted-publishing`
 - `oauth`
 - `octocat`
 - `skill-optimizer`
