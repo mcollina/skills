@@ -421,16 +421,15 @@ module.exports = {
 ### Cherry-picking to Release Lines
 
 ```bash
-# Checkout release branch
-git checkout v18.x
+# Branch from the staging branch, not the release branch
+git fetch upstream vN.x-staging:vN.x-staging -f
+git checkout -b backport-<pr>-to-vN.x vN.x-staging
 
-# Cherry-pick commit
-git cherry-pick -x <commit-hash>
-
-# Update commit message
-git commit --amend
-# Add: Backport-PR-URL: https://github.com/nodejs/node/pull/12346
+git cherry-pick <commit-hash>
 ```
+
+Leave the commit message as is; the landing tooling adds `Backport-PR-URL:`.
+See [semver-and-stability.md](semver-and-stability.md#backporting).
 
 ### When to Backport
 
