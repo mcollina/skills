@@ -19,10 +19,12 @@ Current top-level skills include:
 
 - `documentation`
 - `fastify`
+- `hackerone`
 - `init`
 - `linting-neostandard-eslint9`
 - `node`
 - `nodejs-core`
+- `npm-trusted-publishing`
 - `oauth`
 - `octocat`
 - `skill-optimizer`

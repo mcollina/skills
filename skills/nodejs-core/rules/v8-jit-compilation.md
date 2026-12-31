@@ -1,8 +1,8 @@
 ---
 name: v8-jit-compilation
-description: V8 JIT compilation - TurboFan, optimization/deoptimization patterns
+description: V8 JIT compilation - Ignition, Sparkplug, Maglev, TurboFan, optimization/deoptimization patterns
 metadata:
-  tags: v8, jit, turbofan, optimization, deoptimization, ignition, performance
+  tags: v8, jit, ignition, sparkplug, maglev, turbofan, optimization, deoptimization, performance
 ---
 
 # V8 JIT Compilation
@@ -12,18 +12,28 @@ V8 uses a multi-tier compilation system to balance startup time and peak perform
 ## Compilation Pipeline
 
 ```
-JavaScript Source
+JavaScript Source → Parser → AST → Bytecode
+                                      ↓
+   Ignition    interpreter, collects type feedback
        ↓
-    Parser
+   Sparkplug   baseline compiler: bytecode → machine code, no speculation
        ↓
-      AST
+   Maglev      mid-tier optimizing compiler, speculates on feedback
        ↓
-   Ignition (Interpreter)
-       ↓ (with profiling)
-   TurboFan (JIT Compiler)
-       ↓
-   Machine Code
+   TurboFan    top-tier optimizing compiler
 ```
+
+Maglev and TurboFan code deoptimizes back to Ignition when a speculation fails.
+
+| Tier | `CodeKind` in traces | `--prof` marker | Node.js default |
+|------|----------------------|-----------------|-----------------|
+| Ignition | `INTERPRETED_FUNCTION` | `~` | on |
+| Sparkplug | `BASELINE` | `^` | on (`--sparkplug`) |
+| Maglev | `MAGLEV` | `+` | on for x64, arm64 and most other 64-bit targets (`--maglev`) |
+| TurboFan | `TURBOFAN_JS` | `*` | on (`--turbofan`) |
+
+- **Turboshaft** is not a separate tier. It is the backend TurboFan runs on.
+- **Turbolev** (`--turbolev`, off by default) is an experimental replacement for TurboFan's frontend that builds on Maglev's graph builder.
 
 ### Ignition (Interpreter)
 
@@ -55,46 +65,47 @@ Bytecode:
   Return           ; Return accumulator
 ```
 
-### TurboFan (Optimizing Compiler)
+### Sparkplug (Baseline Compiler)
 
-TurboFan compiles hot functions to optimized machine code:
+Sparkplug compiles bytecode straight to machine code in one pass. It doesn't optimize or speculate, so its code never deoptimizes. It removes the interpreter's dispatch overhead and keeps collecting feedback like Ignition.
+
+### Maglev (Mid-Tier Optimizing Compiler)
+
+Maglev builds an SSA graph from bytecode and type feedback. It inlines, specializes on object shapes and unboxes numbers. It compiles about 10x faster than TurboFan, so warm code gets optimized sooner.
+
+### TurboFan (Top-Tier Optimizing Compiler)
+
+TurboFan compiles hot, stable functions with aggressive inlining, escape analysis, load elimination and loop optimizations:
 
 ```bash
-# Trace TurboFan compilation
+# Trace Maglev and TurboFan compilation
 node --trace-opt app.js
 
-# Trace with more detail
+# Dump TurboFan IR as JSON (for Turbolizer)
 node --trace-turbo app.js
 
-# Generate TurboFan IR graphs (JSON format)
+# Print TurboFan graphs as text
 node --trace-turbo-graph app.js
 ```
 
-## Optimization Tiers
+## Tier-Up Thresholds
 
-```
-Cold Code (executed once)
-    ↓
-Warm Code (interpreted, collecting feedback)
-    ↓
-Hot Code (compiled by TurboFan)
-```
+Each function has an interrupt budget: an invocation count multiplied by its bytecode length. Returns and loop back-edges use it up. When it runs out, V8 decides whether to tier up. A hot loop can tier up mid-execution through on-stack replacement (OSR). Feedback that keeps changing delays tier-up.
 
-### Tier-Up Thresholds
-
-V8 decides to optimize based on:
-- Invocation count
-- Loop iterations
-- Collected type feedback quality
+| Transition | Flag | Default (V8 15.x) |
+|------------|------|-------------------|
+| → Maglev | `--invocation-count-for-maglev` | 400 |
+| → TurboFan | `--invocation-count-for-turbofan` | 3000 |
+| → TurboFan OSR | `--invocation-count-for-osr` | 500 |
 
 ```bash
-# Lower tier-up threshold for testing
-node --interrupt-budget=100 app.js
+# Lower tier-up thresholds for testing
+node --invocation-count-for-maglev=10 --invocation-count-for-turbofan=50 app.js
 ```
 
 ## Type Feedback and Speculation
 
-TurboFan uses type feedback to speculate on types:
+Maglev and TurboFan both use type feedback to speculate on types:
 
 ```javascript
 function add(a, b) {
@@ -102,7 +113,7 @@ function add(a, b) {
 }
 
 // V8 sees: add(1, 2), add(3, 4), add(5, 6)
-// TurboFan speculates: a and b are always numbers
+// Maglev/TurboFan speculate: a and b are always small integers
 // Generates: optimized integer addition machine code
 ```
 
@@ -120,17 +131,15 @@ for (let i = 0; i < 100000; i++) {
 }
 
 add("hello", "world");  // Type mismatch!
-// DEOPTIMIZATION: eager - not a number
+// DEOPTIMIZATION: eager - not a Smi
 ```
 
 ```bash
-# Trace deoptimization
+# Trace deoptimization (output format: see "Reading Deopt Output" below)
 node --trace-deopt app.js
-
-# Output:
-# [deoptimizing (DEOPT eager): begin ... bailout_type: deopt]
-# [deoptimizing (DEOPT eager): ... Reason: not a number]
 ```
+
+After a deopt the function runs in Ignition/Sparkplug again and can tier up later.
 
 ### Common Deoptimization Reasons
 
@@ -252,7 +261,7 @@ function processWithCheck(data) {
 
 ### Function Inlining
 
-TurboFan inlines small functions:
+Maglev and TurboFan both inline small functions. TurboFan inlines more aggressively:
 
 ```javascript
 // Small function - likely inlined
@@ -302,11 +311,11 @@ function mergeAll(objects) {
 ### --trace-opt and --trace-deopt
 
 ```bash
-# See what gets optimized
-node --trace-opt app.js 2>&1 | grep -E "marking|optimizing"
+# See what gets optimized, and by which tier (MAGLEV or TURBOFAN_JS)
+node --trace-opt app.js 2>&1 | grep -E "marking|completed"
 
 # See what gets deoptimized and why
-node --trace-deopt app.js 2>&1 | grep -E "DEOPT|Reason"
+node --trace-deopt app.js 2>&1 | grep bailout
 ```
 
 ### Turbolizer
@@ -317,8 +326,7 @@ TurboFan generates graph files viewable in Turbolizer:
 # Generate turbo files
 node --trace-turbo --trace-turbo-path=/tmp/turbo app.js
 
-# Open in turbolizer (from V8 tools)
-# https://nickmccurdy.github.io/turbolizer/
+# Open in Turbolizer (in the V8 tree: deps/v8/tools/turbolizer)
 ```
 
 ### V8 Profiler
@@ -343,26 +351,36 @@ runBenchmark();
 function testOptimization() {
   function add(a, b) { return a + b; }
 
-  // Warm up
-  for (let i = 0; i < 10000; i++) {
-    add(i, i);
-  }
+  // Required before any %Optimize*OnNextCall, or V8 throws
+  // "should be prepared for optimization with %PrepareFunctionForOptimization"
+  %PrepareFunctionForOptimization(add);
+  add(1, 2);
+  add(3, 4);
 
-  // Force optimization
-  %OptimizeFunctionOnNextCall(add);
+  %CompileBaseline(add);            // force Sparkplug
+  %OptimizeMaglevOnNextCall(add);   // force Maglev
+  add(1, 2);
+  %OptimizeFunctionOnNextCall(add); // force TurboFan
   add(1, 2);
 
-  // Check if optimized
   const status = %GetOptimizationStatus(add);
-  console.log('Is optimized:', (status & 16) !== 0);
+  console.log({
+    optimized: (status & (1 << 3)) !== 0,  // Maglev or TurboFan
+    maglev: (status & (1 << 4)) !== 0,
+    turbofan: (status & (1 << 5)) !== 0,
+    interpreted: (status & (1 << 6)) !== 0,
+    sparkplug: (status & (1 << 14)) !== 0,
+  });
 }
 ```
+
+The bits come from `enum class OptimizationStatus` in `deps/v8/src/runtime/runtime.h` and change between V8 versions. Bit 4 (16) is Maglev, not "optimized".
 
 ## Advanced Optimization Topics
 
 ### Escape Analysis
 
-TurboFan can eliminate heap allocations when objects don't "escape":
+Maglev and TurboFan can eliminate heap allocations when objects don't "escape":
 
 ```javascript
 // Object may be stack-allocated (escape analysis)
@@ -423,17 +441,14 @@ node --trace-deopt app.js 2>&1
 ```
 
 ```
-[deoptimizing (DEOPT eager): begin 0x...]
-    bailout_type: deopt
-    source_position: 123
-    deopt_reason: not a Smi
-[deoptimizing (DEOPT eager): end ...]
+[bailout (kind: deopt-eager, reason: not a Smi): begin. deoptimizing 0x… <JSFunction add (sfi = 0x…)>, 0x… <Code TURBOFAN_JS>, opt id 3, bytecode offset 2, deopt exit 0, …]
 ```
 
 Key fields:
-- `bailout_type`: `eager` (immediate), `lazy` (at next call), `soft` (for profiling)
-- `source_position`: Byte offset in source
-- `deopt_reason`: Why deoptimization occurred
+- `kind`: `deopt-eager` (a check failed in the optimized code), `deopt-lazy` (the code was invalidated and the frame deopts when control returns to it)
+- `reason`: why deoptimization happened
+- `<Code …>`: which tier's code was discarded (`MAGLEV` or `TURBOFAN_JS`)
+- `bytecode offset`: where execution resumes in the interpreter
 
 ### Common Fixes
 
@@ -487,6 +502,10 @@ napi_value Add(napi_env env, napi_callback_info info) {
 ## References
 
 - V8 Ignition: https://v8.dev/docs/ignition
-- V8 TurboFan: https://v8.dev/docs/turbofan
+- Sparkplug: https://v8.dev/blog/sparkplug
+- Maglev: https://v8.dev/blog/maglev
+- TurboFan: https://v8.dev/docs/turbofan
+- Turboshaft: https://v8.dev/blog/leaving-the-sea-of-nodes
+- Tiering: `deps/v8/src/execution/tiering-manager.cc` and `deps/v8/src/flags/flag-definitions.h` in Node.js source
 - V8 Deoptimization: `deps/v8/src/deoptimizer/` in Node.js source
-- Turbolizer: https://nickmccurdy.github.io/turbolizer/
+- Turbolizer: `deps/v8/tools/turbolizer/`

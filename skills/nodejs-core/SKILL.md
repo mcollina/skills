@@ -25,7 +25,7 @@ Read individual rule files for detailed explanations and code examples:
 
 - [rules/v8-garbage-collection.md](rules/v8-garbage-collection.md) - Scavenger, Mark-Sweep, Mark-Compact, generational GC
 - [rules/v8-hidden-classes.md](rules/v8-hidden-classes.md) - Hidden classes, inline caching, optimization
-- [rules/v8-jit-compilation.md](rules/v8-jit-compilation.md) - TurboFan, optimization/deoptimization patterns
+- [rules/v8-jit-compilation.md](rules/v8-jit-compilation.md) - Ignition, Sparkplug, Maglev, TurboFan, optimization/deoptimization patterns
 
 ### libuv
 

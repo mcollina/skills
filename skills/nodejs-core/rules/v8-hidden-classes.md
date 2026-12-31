@@ -291,14 +291,16 @@ function checkMaps() {
 function analyzeFunction(fn) {
   const status = %GetOptimizationStatus(fn);
 
+  // Bits from OptimizationStatus in deps/v8/src/runtime/runtime.h; they change between V8 versions
   const flags = {
-    isFunction: (status & 1) !== 0,
-    isNeverOptimize: (status & 2) !== 0,
-    isAlwaysOptimize: (status & 4) !== 0,
-    isMaybeDeopted: (status & 8) !== 0,
-    isOptimized: (status & 16) !== 0,
-    isTurbofanned: (status & 32) !== 0,
-    isInterpreted: (status & 64) !== 0,
+    isFunction: (status & (1 << 0)) !== 0,
+    isNeverOptimize: (status & (1 << 1)) !== 0,
+    isMaybeDeopted: (status & (1 << 2)) !== 0,
+    isOptimized: (status & (1 << 3)) !== 0,    // Maglev or TurboFan
+    isMaglevved: (status & (1 << 4)) !== 0,
+    isTurbofanned: (status & (1 << 5)) !== 0,
+    isInterpreted: (status & (1 << 6)) !== 0,
+    isBaseline: (status & (1 << 14)) !== 0,    // Sparkplug
   };
 
   return flags;
