@@ -219,7 +219,8 @@ setTimeout(() => {
 await once(emitter, 'done');
 assert.strictEqual(state, 'done');
 
-// Or yield a turn deterministically:
+// Or yield a turn deterministically, with the promisified version:
+// const { setImmediate } = require('node:timers/promises');
 await setImmediate();
 
 // Or wire the callback explicitly:

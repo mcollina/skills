@@ -147,10 +147,12 @@ Mechanics:
 * Label the PR `dont-land-on-v20.x` (and so on) when a change must not be
   backported to a given line.
 * A backport PR targets the staging branch (`v20.x-staging`), not `v20.x`.
-* Cherry-pick with `-x`, and add a `Backport-PR-URL:` trailer — this is the one
-  case where you write a URL trailer yourself; `PR-URL:` and `Reviewed-By:`
-  still come from the landing tooling. See
+* Cherry-pick with plain `git cherry-pick <sha>` and leave the commit message as
+  is. Do not add a `Backport-PR-URL:` trailer yourself; like `PR-URL:` and
+  `Reviewed-By:`, it is added by the landing tooling. See
   [commit-and-pr-guideline.md](commit-and-pr-guideline.md).
+* Title the PR `[vN.x backport] <commit title>` and reference the original PR in
+  the description.
 
 ABI-breaking changes are strongly discouraged once a line is in LTS; security
 fixes are the usual exception.

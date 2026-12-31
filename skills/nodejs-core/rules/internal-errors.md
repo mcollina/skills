@@ -33,7 +33,9 @@ defines several hundred, and reviewers will point at the one you missed.
 
 Four things, all in the same PR:
 
-1. **Define it** at the end of `lib/internal/errors.js` with `E()`:
+1. **Define it** in `lib/internal/errors.js` with `E()`, in alphabetical
+   position among the existing codes (the `node-core/alphabetize-errors` lint
+   rule enforces this):
 
    ```js
    E('ERR_EXAMPLE_CONSTANT', 'This is the error value', TypeError);
