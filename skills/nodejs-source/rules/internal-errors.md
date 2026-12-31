@@ -60,7 +60,7 @@ Four things, all in the same PR:
    ```
 
 3. **Document it** in `doc/api/errors.md`. Entries are ordered; see
-   [documentation.md](documentation.md) for the link-reference and ordering
+   `documentation.md` in the **nodejs-api-docs** skill for the link-reference and ordering
    rules that cause most doc lint failures. If `make lint` does not pick up the
    new code, clear the markdown lint cache with `make lint-clean`.
 
@@ -171,13 +171,13 @@ here? If yes, it is a `THROW_ERR_*` or a JS-side validator.
 * [ ] Tests assert `{ code: 'ERR_...' }`, not a message string.
 * [ ] No new `CHECK` on a value a user can influence.
 * [ ] Changing an existing error's `code` is a breaking change — see
-      [semver-and-stability.md](semver-and-stability.md).
+      `semver-and-stability.md` in the **nodejs-contributing** skill.
 
 ## References
 
 * [doc/contributing/using-internal-errors.md][]
 * [doc/api/errors.md](https://github.com/nodejs/node/blob/HEAD/doc/api/errors.md)
-* [writing-tests.md](writing-tests.md) — asserting on codes
-* [documentation.md](documentation.md) — ordering rules in `errors.md`
+* `writing-tests.md` in the **nodejs-contributing** skill — asserting on codes
+* `documentation.md` in the **nodejs-api-docs** skill — ordering rules in `errors.md`
 
 [doc/contributing/using-internal-errors.md]: https://github.com/nodejs/node/blob/HEAD/doc/contributing/using-internal-errors.md

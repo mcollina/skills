@@ -126,6 +126,6 @@ path, say so and show that performance did not regress.
 ## References
 
 * [doc/contributing/writing-and-running-benchmarks.md](https://github.com/nodejs/node/blob/HEAD/doc/contributing/writing-and-running-benchmarks.md)
-* [profiling-v8.md](profiling-v8.md) — finding the hot path before optimizing it
-* [v8-jit-compilation.md](v8-jit-compilation.md) — deoptimization as a cause of regressions
+* `profiling-v8.md` in the **nodejs-v8-perf** skill — finding the hot path before optimizing it
+* `v8-jit-compilation.md` in the **nodejs-v8-perf** skill — deoptimization as a cause of regressions
 * [semver-and-stability.md](semver-and-stability.md) — when an optimization changes observable behavior

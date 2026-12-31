@@ -2,7 +2,7 @@
   "name": "mcollina/npm-trusted-publishing",
   "version": "0.1.0",
   "private": false,
-  "summary": "Sets up npm trusted publishing (OIDC) so a GitHub Actions workflow publishes packages without an npm token, with provenance. Use when the user wants to publish to npm from CI, remove NPM_TOKEN secrets, add a release or publish workflow, configure npm trust, enable provenance, bootstrap a brand-new package for tokenless publishing, or fix OIDC publish errors (404/401/ENEEDAUTH on npm publish in Actions). Also covers the optional case of native addons shipped as prebuilt per-platform packages with napi-rs or napi-blood. Includes a reusable bash script that creates placeholder packages and registers the trusted publisher.",
+  "summary": "Sets up npm trusted publishing (OIDC) so a GitHub Actions workflow publishes packages without an npm token, with provenance. Use when the user wants to publish to npm from CI, remove `NPM_TOKEN` secrets, add a release or publish workflow, configure `npm trust`, enable provenance, bootstrap a brand-new package for tokenless publishing, or fix OIDC publish errors (404/401/ENEEDAUTH on `npm publish` in Actions). Also covers the optional case of native addons shipped as prebuilt per-platform packages with napi-rs or napi-blood.",
   "skills": {
     "npm-trusted-publishing": {
       "path": "SKILL.md"

@@ -71,7 +71,7 @@ style. During review, check:
 ### Code quality
 
 - **Primordials**: does code in `lib/internal/` use primordials correctly?
-  See [primordials.md](primordials.md)
+  See `primordials.md` in the **nodejs-source** skill
 - **Error handling**: uses `ERR_*` codes from `lib/internal/errors.js`?
   Correct error types (`TypeError`, `RangeError`, etc.)?
 - **Validators**: uses `require('internal/validators')` for argument
@@ -117,7 +117,7 @@ These patterns identify concrete review risks and unclear technical writing.
   surrounding code's style
 - **Doesn't compile or pass lint**: the contributor never ran the build.
   This is particularly telling because it means the code was never tested
-  locally. See [build-and-test-workflow.md](build-and-test-workflow.md)
+  locally. See `build-and-test-workflow.md` in the **nodejs-build** skill
 
 ### Test red flags
 
@@ -248,7 +248,7 @@ what behavior changes, why it should change, and how it was verified.
 ### C++ (`src/`)
 
 - **`CHECK` on a user-reachable value.** Aborts the process where a catchable
-  error was required. See [internal-errors.md](internal-errors.md).
+  error was required. See `internal-errors.md` in the **nodejs-source** skill.
 - **Ownership on the error path.** A deleter that runs whether or not the
   object it belongs to was constructed — e.g. a backing-store adopter that
   frees the pointer on the early-return branch as well — is a double free.
@@ -273,7 +273,7 @@ what behavior changes, why it should change, and how it was verified.
   visible side effect. So is any property access on a user object in what is
   meant to be a type check.
 - **Missing primordials** in `lib/internal/`. See
-  [primordials.md](primordials.md).
+  `primordials.md` in the **nodejs-source** skill.
 - **Comments that restate the code.** Reviewers ask for the *why* — the
   deprecation, spec clause, or bug that forced the shape — not a paraphrase of
   the next line.
@@ -313,5 +313,5 @@ faster iterations.
 - [Collaborator guide](https://github.com/nodejs/node/blob/cf882a79042cba4146acfdb7993b6a97c21e7239/doc/contributing/collaborator-guide.md)
 - Commit message and PR description style:
   [commit-and-pr-guideline.md](commit-and-pr-guideline.md)
-- Build/test workflow: [build-and-test-workflow.md](build-and-test-workflow.md)
-- Primordials: [primordials.md](primordials.md)
+- Build/test workflow: `build-and-test-workflow.md` in the **nodejs-build** skill
+- Primordials: `primordials.md` in the **nodejs-source** skill

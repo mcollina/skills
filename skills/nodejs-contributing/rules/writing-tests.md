@@ -301,14 +301,14 @@ its global leak detection.
 * [ ] No `setTimeout` used as synchronization.
 * [ ] `tools/test.py --repeat=1000 <test>` is green.
 * [ ] Rebuilt (`make -j$(nproc)`) before running — see
-      [build-and-test-workflow.md](build-and-test-workflow.md).
+      `build-and-test-workflow.md` in the **nodejs-build** skill.
 
 ## References
 
 * [doc/contributing/writing-tests.md][]
 * [test/README.md](https://github.com/nodejs/node/blob/HEAD/test/README.md) — the directory table
 * [test/common/README.md](https://github.com/nodejs/node/blob/HEAD/test/common/README.md) — full helper reference
-* [internal-errors.md](internal-errors.md) — asserting on error codes
-* [build-and-test-workflow.md](build-and-test-workflow.md) — running the suite
+* `internal-errors.md` in the **nodejs-source** skill — asserting on error codes
+* `build-and-test-workflow.md` in the **nodejs-build** skill — running the suite
 
 [doc/contributing/writing-tests.md]: https://github.com/nodejs/node/blob/HEAD/doc/contributing/writing-tests.md

@@ -85,7 +85,7 @@ The stages, each recorded in `doc/api/deprecations.md` with a `DEP####` code:
 
 Allocate the next free `DEP####` in `doc/api/deprecations.md` and add the
 `deprecated:` YAML metadata to the API's entry in `doc/api/*.md`. See
-[documentation.md](documentation.md).
+`documentation.md` in the **nodejs-api-docs** skill.
 
 Experimental and undocumented APIs are normally removed without a deprecation
 cycle — unless they have picked up non-trivial ecosystem adoption, in which
@@ -103,7 +103,7 @@ case they get one anyway.
 | 3 – Legacy | Works, but no longer recommended. |
 
 New features land Experimental (stability 1) behind a flag where practical —
-see [cli-options.md](cli-options.md) for the gating mechanics.
+see `cli-options.md` in the **nodejs-source** skill for the gating mechanics.
 
 **New core modules** carry extra requirements:
 
@@ -175,5 +175,5 @@ fixes are the usual exception.
 * [backporting-to-release-lines.md](https://github.com/nodejs/node/blob/HEAD/doc/contributing/backporting-to-release-lines.md)
 * [doc/api/deprecations.md](https://github.com/nodejs/node/blob/HEAD/doc/api/deprecations.md)
 * [doc/api/documentation.md#stability-index](https://github.com/nodejs/node/blob/HEAD/doc/api/documentation.md#stability-index)
-* [cli-options.md](cli-options.md) — flag gating for experimental features
-* [documentation.md](documentation.md) — YAML metadata for `added:`, `deprecated:`, `changes:`
+* `cli-options.md` in the **nodejs-source** skill — flag gating for experimental features
+* `documentation.md` in the **nodejs-api-docs** skill — YAML metadata for `added:`, `deprecated:`, `changes:`

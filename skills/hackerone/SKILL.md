@@ -5,13 +5,6 @@ metadata:
   tags: hackerone, h1, bug-bounty, security, vulnerability, triage, nodejs, cve
 ---
 
-## When to use
-
-- "Triage HackerOne report 4114276", "look at H1 #123456", `https://hackerone.com/reports/<id>`
-- Reproducing a bug bounty submission against a local build or release
-- Checking a new report for duplicates within the program
-- Drafting the triage verdict, severity/CVSS, and reply to the reporter
-
 ## Instructions
 
 1. Fetch the report with the CLI, always passing `--program` so activities (comments, state changes) come along. See [rules/cli.md](rules/cli.md) for setup, commands, and the JSON shape.
