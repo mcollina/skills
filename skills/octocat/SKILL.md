@@ -1,8 +1,8 @@
 ---
 name: octocat
-description: Performs git and GitHub work through the gh CLI. Use whenever a prompt contains a github.com URL — to an issue, pull request, commit, compare view, Actions run, release, or discussion — even with no other GitHub wording, and for creating or reviewing PRs and issues, interactive rebases, merge conflict resolution, branch cleanup, and Actions workflow debugging.
+description: Performs git and GitHub work through the gh CLI. Use whenever a prompt contains a github.com URL — to an issue, pull request, commit, compare view, Actions run, release, or discussion — even with no other GitHub wording, and for PRs and issues, rebases, merge conflicts, branch cleanup, and Actions debugging. Also covers security advisories (GHSA) and private vulnerability reports: triage, comments, state changes, collaborators, advisory text, and embargoed fix PRs in temporary private forks.
 metadata:
-  tags: git, github, gh-cli, pull-request, issues, rebase, merge-conflict, actions, branch-management
+  tags: git, github, gh-cli, pull-request, issues, rebase, merge-conflict, actions, security-advisories, private-fork
 ---
 
 ## Non-negotiables
@@ -51,6 +51,14 @@ acting on the prompt's description of the situation instead of the repository.
 
 - [rules/pr-creation.md](rules/pr-creation.md) — `gh pr create` with `--body-file`, description style, waiting on CI
 - [rules/git-operations.md](rules/git-operations.md) — rebase, merge conflict, and branch cleanup sequences with verification steps
+
+**Security advisories (GHSA)** — changing state, publishing, requesting a CVE,
+and creating a private fork each need their own explicit authorization.
+
+- [rules/security-advisory-comments.md](rules/security-advisory-comments.md) — read the discussion before drawing triage conclusions, since advisory bodies omit context; add or edit comments
+- [rules/security-advisory-lifecycle.md](rules/security-advisory-lifecycle.md) — triage → draft → published or closed; collaborators
+- [rules/security-advisory-writing.md](rules/security-advisory-writing.md) — public Impact / Patches / Workarounds text; the PoC and code analysis stay in the private report
+- [rules/security-advisory-private-fork-prs.md](rules/security-advisory-private-fork-prs.md) — embargoed fixes: push only to the advisory's private fork and open the PR there with `gh pr create --repo <fork>`, never against the public repository
 
 ## Related skills
 

@@ -26,7 +26,7 @@ Checkpoints that prevent wasted work:
 
 ## Rules
 
-- [rules/v8-jit-compilation.md](rules/v8-jit-compilation.md) — TurboFan, optimization and deoptimization patterns
+- [rules/v8-jit-compilation.md](rules/v8-jit-compilation.md) — Ignition, Sparkplug, Maglev, TurboFan, optimization and deoptimization patterns
 - [rules/v8-hidden-classes.md](rules/v8-hidden-classes.md) — hidden classes, inline caching, property ordering
 - [rules/v8-garbage-collection.md](rules/v8-garbage-collection.md) — Scavenger, Mark-Sweep, Mark-Compact, generational GC
 - [rules/profiling-v8.md](rules/profiling-v8.md) — `--prof`, `--trace-opt`, `--trace-deopt`, flame graphs

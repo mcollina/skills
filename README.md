@@ -8,6 +8,7 @@ Skills for AI-assisted development.
 |-------|-------------|
 | `documentation` | Technical writer specializing in the Diátaxis documentation framework |
 | `fastify` | Comprehensive best practices for Fastify development |
+| `hackerone` | Fetch and triage HackerOne vulnerability reports against the project threat model |
 | `init` | Creates and maintains high-signal AGENTS.md guidance for repositories |
 | `linting-neostandard-eslint9` | Linting workflows with neostandard and ESLint v9 flat config |
 | `node` | Best practices for Node.js development |
@@ -19,6 +20,7 @@ Skills for AI-assisted development.
 | `nodejs-runtime-internals` | How libuv, streams, net, fs, crypto, child_process, and worker_threads work internally |
 | `nodejs-source` | Writing JavaScript and C++ inside the nodejs/node tree — primordials, CLI options |
 | `nodejs-v8-perf` | V8 performance: deoptimization, hidden classes, GC, and CPU profiling |
+| `npm-trusted-publishing` | npm trusted publishing (OIDC) from GitHub Actions, with a reusable setup script and optional prebuilt binaries |
 | `oauth` | OAuth 2.0/2.1 specification expert with deep RFC knowledge and Fastify integration patterns |
 | `octocat` | Git and GitHub wizard using gh CLI for all git operations and GitHub interactions |
 | `skill-optimizer` | Improves skill activation, benchmark outcomes, and regression resistance across models |

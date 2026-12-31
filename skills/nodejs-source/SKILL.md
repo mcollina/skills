@@ -1,6 +1,6 @@
 ---
 name: nodejs-source
-description: Writes JavaScript and C++ inside the nodejs/node tree. Use when editing lib/ or lib/internal/ modules, applying primordials to avoid prototype pollution, adding a new CLI flag or --experimental option, gating an experimental module, or wiring a new option through src/node_options.cc.
+description: Writes JavaScript and C++ inside the nodejs/node tree. Use when editing lib/ or lib/internal/ modules, applying primordials to avoid prototype pollution, throwing ERR_* errors or validating arguments, adding a new CLI flag or --experimental option, gating an experimental module, or wiring a new option through src/node_options.cc.
 metadata:
   tags: nodejs-core, primordials, prototype-pollution, lib-internal, cli-options, node-options, experimental-flags, source
 ---
@@ -24,6 +24,7 @@ metadata:
 ## Rules
 
 - [rules/primordials.md](rules/primordials.md) — using primordials in internal modules to prevent prototype pollution
+- [rules/internal-errors.md](rules/internal-errors.md) — `ERR_*` codes, `internal/validators`, and why a `CHECK` must never be user-reachable
 - [rules/cli-options.md](rules/cli-options.md) — adding CLI options and gating experimental modules
 
 ## Related skills

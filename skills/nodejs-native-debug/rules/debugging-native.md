@@ -477,4 +477,4 @@ perf script | stackcollapse-perf.pl | flamegraph.pl > flame.svg
 - LLDB commands: https://lldb.llvm.org/use/map.html
 - GDB manual: https://sourceware.org/gdb/current/onlinedocs/gdb/
 - V8 debugging: https://v8.dev/docs/debug
-- Node.js debugging: https://nodejs.org/en/docs/guides/debugging-getting-started
+- Node.js debugging: https://nodejs.org/en/learn/getting-started/debugging

@@ -1,6 +1,6 @@
 ---
 name: nodejs-contributing
-description: Writes and reviews nodejs/node commits and pull requests. Use when drafting a commit message for Node.js core, writing a PR description, validating a commit with core-validate-commit, running the pre-commit lint gate, or reviewing someone else's nodejs/node pull request.
+description: Writes and reviews nodejs/node commits and pull requests. Use when drafting a commit message for Node.js core, writing a PR description, validating a commit with core-validate-commit, running the pre-commit lint gate, writing core tests, choosing a semver label, backporting, benchmarking a change, or reviewing a nodejs/node pull request.
 metadata:
   tags: nodejs-core, contributing, commit-message, pull-request, code-review, dco, sign-off, core-validate-commit, lint
 ---
@@ -64,6 +64,9 @@ title-format rules `core-validate-commit` enforces.
 - [rules/pre-commit-lint.md](rules/pre-commit-lint.md) — the full lint/format/validate gate and the CI job it maps to
 - [rules/contributing.md](rules/contributing.md) — the contribution process end to end
 - [rules/reviewing-prs.md](rules/reviewing-prs.md) — reviewing for correctness, clarity, and project convention
+- [rules/writing-tests.md](rules/writing-tests.md) — required reading for any change under `test/`: `test/common` helpers, assertions, flakiness
+- [rules/semver-and-stability.md](rules/semver-and-stability.md) — is this semver-major? stability index, deprecation, backporting
+- [rules/benchmarks.md](rules/benchmarks.md) — performance claims need `benchmark/compare.js --analyze` numbers in the PR
 
 ## Related skills
 
@@ -71,5 +74,5 @@ Cross-skill references are by skill name, not file path, because each skill
 installs independently.
 
 - Building and testing before you commit → **nodejs-build**
-- Primordials and other `lib/` constraints you are reviewing for → **nodejs-source**
+- Primordials, `ERR_*` codes, and other `lib/` constraints → **nodejs-source**
 - Editing `doc/api/*.md` as part of the change → **nodejs-api-docs**
